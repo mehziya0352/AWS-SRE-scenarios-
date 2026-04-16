@@ -1,0 +1,29 @@
+**Traffic misrouting**
+  Alert: 5** errors
+Symptoms:
+Users hitting /api/payments are getting errors
+Logs show traffic going to wrong backend (Server-B instead of Server-A)
+Latency increased
+Error rate: 2% → 35%
+
+Step1: checking grafana dashboards :
+step2: verify the problem :: error high, latency high, affected endpoint
+    check logs: grep "/api/payments" access.log   ----- //check for something like /api/payments → routed to server-b ❌
+Step3: Looks like /api/payments traffic is being routed to server-b instead of server-a. Checking recent LB config changes.
+Step4: check any recent changes
+      $ git log -p nginx.conf ---- // it helps to check logs -p gives patch details, what is added in nginx.conf
+      You find:
+          New rule added for /api/
+          It overrides /api/payments
+Step5: Identify root cause: Misconfigured routing 
+Step6: Fix the issue 
+      location /api/payments {
+        proxy_pass http://server-a;
+        }
+        location /api/ {
+        proxy_pass http://server-b;
+        }
+Apply the fix $ nginx -t
+              $ systemctl reload nginx
+Step7: verify recovery
+      
