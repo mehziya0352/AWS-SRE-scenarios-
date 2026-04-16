@@ -1,0 +1,16 @@
+Incident: Load Balancer sending traffic to unhealthy instances
+
+Alert:
+Error rate suddenly spikes (5xx ↑)
+Latency increases
+Some requests succeed, some fail (intermittent issue)
+
+Architecture:
+Load Balancer
+   ├── Server-1 (Healthy ✅)
+   ├── Server-2 (Unhealthy ❌)
+   ├── Server-3 (Healthy ✅)
+
+Step1: Check Monitoring dashboards
+      Observe Error rate: 30% not 100% means partial failure, as we can observe some are healthy and some servers are not healthy
+Step2: Check Instance health
